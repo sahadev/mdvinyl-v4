@@ -360,13 +360,18 @@
      SELF-MADE ASSETS (rendered by tools/gen_assets.py)
      ============================================================ */
   const ASSET_FILES = [
-    'record_classic.webp', 'record_base.webp', 'marble.webp', 'pattern_splat.webp', 'pattern_burst.webp', 'noise.png',
-    'arm_black.png', 'arm_white.png', 'arm_pureblack.png',
+    'record_classic.webp', 'record_base.webp', 'marble.webp', 'pattern_splat.webp', 'pattern_burst.webp', 'noise.webp',
+    'arm_black.webp', 'arm_white.webp', 'arm_pureblack.webp',
     'base_black.webp', 'base_white.webp', 'base_orange.webp', 'base_pureblack.webp', 'base_glass.png',
     'grain.webp', 'spindle.png'
   ];
   const IM = {};
   function okImg(name) { const im = IM[name]; return !!(im && im.complete && im.naturalWidth > 0); }
+  let rebuildTimer = null;
+  function scheduleVinylRebuild() {
+    clearTimeout(rebuildTimer);
+    rebuildTimer = setTimeout(() => { try { rebuildVinyl(); } catch (e) { } }, 100);
+  }
   function drawImg(g, name) {
     if (!okImg(name)) return;
     const args = Array.prototype.slice.call(arguments, 2);
@@ -381,7 +386,7 @@
         const im = new Image();
         let tries = 0;
         const load = () => { tries++; im.src = 'assets/' + f + (tries > 1 ? '?r=' + tries : ''); };
-        im.onload = done;
+        im.onload = () => { done(); scheduleVinylRebuild(); };
         im.onerror = () => { if (tries < 3) setTimeout(load, 300 * tries); else done(); };
         load();
         IM[f] = im;
@@ -458,7 +463,7 @@
       g.globalAlpha = .55; g.drawImage(p2, 0, 0); g.globalAlpha = 1;
       g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .85;
       drawImg(g, 'record_base.webp', 0, 0, S, S); g.restore();
-      g.save(); g.globalAlpha = .5; drawImg(g, 'noise.png', 0, 0, S, S); g.restore();
+      g.save(); g.globalAlpha = .5; drawImg(g, 'noise.webp', 0, 0, S, S); g.restore();
       sheenOverlay(g, S);
     } else if (style === 'transparent') {
       const bg = g.createLinearGradient(0, 0, S, S);
@@ -1009,12 +1014,12 @@
 
   /* theme sheet (6 themes) */
   const THEMES = [
-    { id: 'ambient', name: '环境色', arm: 'arm_black.png', base: 'base_glass.png' },
-    { id: 'white', name: '纯白', arm: 'arm_white.png', base: 'base_white.webp' },
-    { id: 'orange', name: '橙', arm: 'arm_white.png', base: 'base_orange.webp' },
-    { id: 'black', name: '经典黑', arm: 'arm_black.png', base: 'base_black.webp' },
-    { id: 'blur', name: '模糊', arm: 'arm_white.png', base: 'base_glass.png' },
-    { id: 'pureblack', name: '纯黑', arm: 'arm_pureblack.png', base: 'base_pureblack.webp' }
+    { id: 'ambient', name: '环境色', arm: 'arm_black.webp', base: 'base_glass.png' },
+    { id: 'white', name: '纯白', arm: 'arm_white.webp', base: 'base_white.webp' },
+    { id: 'orange', name: '橙', arm: 'arm_white.webp', base: 'base_orange.webp' },
+    { id: 'black', name: '经典黑', arm: 'arm_black.webp', base: 'base_black.webp' },
+    { id: 'blur', name: '模糊', arm: 'arm_white.webp', base: 'base_glass.png' },
+    { id: 'pureblack', name: '纯黑', arm: 'arm_pureblack.webp', base: 'base_pureblack.webp' }
   ];
   const themeSheet = $('#themeSheet'), themeList = $('#themeList');
   function buildThemeList() {
@@ -1203,9 +1208,8 @@
   /* ============================================================
      INIT
      ============================================================ */
-  async function init() {
+  function init() {
     fit();
-    await loadAssets();
     state.album = ALBUMS[0];
     buildShelf();
     ambLayers[0].style.background = ambientCSS(ALBUMS[0]);
@@ -1224,6 +1228,7 @@
     } catch (e) { if (window.console) console.warn('[init]', e); }
     window.__MDV = { state, shelf, armDrag, setMaterial, setTheme, openSleeve, rebuildVinyl, get armAngle() { return armAngle; }, get rot() { return rot; } };
     requestAnimationFrame(function (t) { lastT = t; requestAnimationFrame(frame); });
+    loadAssets().then(() => { try { rebuildVinyl(); } catch (e) { } });
   }
   init();
 })();
