@@ -7,40 +7,18 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="backdrop">
-  <aside id="notes">
-    <div class="brand"><span class="brand-mark">M</span> MD VINYL <em>交互还原原型</em></div>
-    <h1>把手机<br>变成一台黑胶唱机</h1>
-    <p class="lead">完整交互 + 自绘高分辨率贴图：唱片架、唱机、8 种唱片样式、6 套主题、封套、主屏小组件。封面、贴图与声音全部程序生成。</p>
-    <ol>
-      <li><b>翻唱片</b><span>在唱片架上左右拖动，封面按 3D 透视像唱片一样插在架子里</span></li>
-      <li><b>取出唱片</b><span>轻点中间封面，封面缩成唱片中心的圆形贴纸，黑胶从背后转出来</span></li>
-      <li><b>落针</b><span>抓住唱头拖到唱片上，松手落针；外沿区从头播，拖出唱片松手抬针暂停；关键角度有轻震动</span></li>
-      <li><b>倾斜</b><span>移动鼠标（手机上倾斜设备）：3D 透视变化，液体胶、闪粉亮片、镭射随重力流动</span></li>
-      <li><b>换样式 / 主题</b><span>「样式」切换 8 种唱片（含 4 种会动的彩胶）；「主题」切换环境色 / 纯白 / 橙 / 经典黑 / 模糊 / 纯黑</span></li>
-      <li><b>打开封套</b><span>轻点唱片中心封面，像打开唱片封套一样翻看曲目</span></li>
-      <li><b>小组件</b><span>右上角切到主屏，看唱片小组件和它一起转</span></li>
-    </ol>
-    <div class="foot">桌面端用鼠标移动模拟设备倾斜 · 全部贴图与封面程序生成</div>
-  </aside>
+<div id="phone" data-screen="shelf" data-ptheme="ambient">
+  <!-- full-viewport ambient background -->
+  <div class="amb a"></div>
+  <div class="amb b"></div>
+  <div class="amb-grain"></div>
+  <!-- player background layers (themes) -->
+  <div class="p-bg" id="pBgSolid"></div>
+  <div class="p-bg" id="pBgBlur"></div>
+  <div class="p-bg" id="pBgGlow"></div>
+  <div class="p-bg" id="pBgGrain"></div>
 
-  <div id="stageWrap">
-    <div id="phone" data-screen="shelf">
-      <!-- ambient background -->
-      <div class="amb a"></div>
-      <div class="amb b"></div>
-      <div class="amb-grain"></div>
-
-      <!-- status bar -->
-      <div class="statusbar">
-        <span class="time">9:41</span>
-        <span class="sysicons">
-          <svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/></svg>
-          <svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 10.8 5.6 8.3a3.5 3.5 0 0 1 4.8 0L8 10.8Z"/><path d="M2.9 5.5a7.3 7.3 0 0 1 10.2 0l-1.4 1.4a5.3 5.3 0 0 0-7.4 0L2.9 5.5Z"/></svg>
-          <svg viewBox="0 0 26 12" width="26" height="12"><rect x=".5" y=".5" width="22" height="11" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><path d="M24.4 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".5"/></svg>
-        </span>
-      </div>
-
+  <div id="stage">
       <!-- ============ SHELF ============ -->
       <section class="screen" id="shelf">
         <header class="topbar">
@@ -65,6 +43,8 @@
           <div class="dots" id="dots"></div>
         </div>
 
+        <div class="shelf-tip" id="shelfTip">左右拖动翻唱片 · 轻点中间封面取出</div>
+
         <div class="mini-bar" id="miniBar">
           <img class="mini-cover" id="miniCover" alt="">
           <div class="mini-text">
@@ -83,10 +63,6 @@
 
       <!-- ============ PLAYER ============ -->
       <section class="screen" id="player" data-ptheme="ambient">
-        <div class="p-bg" id="pBgSolid"></div>
-        <div class="p-bg" id="pBgBlur"></div>
-        <div class="p-bg" id="pBgGlow"></div>
-        <div class="p-bg" id="pBgGrain"></div>
 
         <header class="topbar">
           <button class="round-btn" id="btnBack" aria-label="返回唱片架">
@@ -234,8 +210,6 @@
       </div>
 
       <div class="toast" id="toast"></div>
-      <div class="home-indicator"></div>
-    </div>
   </div>
 </div>
 <script src="covers.js"></script>

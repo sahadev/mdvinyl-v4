@@ -10,7 +10,7 @@
 
   /* ---------- elements ---------- */
   const phone = $('#phone');
-  const stageWrap = $('#stageWrap');
+  const stage = $('#stage');
   const shelfStage = $('#shelfStage');
   const shelfTrack = $('#shelfTrack');
   const dotsEl = $('#dots');
@@ -49,17 +49,13 @@
     s = Math.max(0, Math.floor(s));
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   };
-  const scaleK = () => (phone.getBoundingClientRect().width || 390) / 390;
+  const scaleK = () => (stage.getBoundingClientRect().width || 390) / 390;
   function setScreen(s) { state.screen = s; phone.dataset.screen = s; }
 
   /* ---------- fit stage ---------- */
   function fit() {
-    const w = innerWidth, h = innerHeight;
-    let s;
-    if (w <= 900) s = Math.min((h - 24) / 844, (w - 24) / 390);
-    else s = Math.min((h - 32) / 844, (w - 300 - 36 - 32) / 390, 1);
-    s = Math.max(0.35, s);
-    stageWrap.style.setProperty('--scale', s.toFixed(4));
+    const s = Math.min(innerWidth / 390, innerHeight / 844);
+    phone.style.setProperty('--s', Math.max(0.25, s).toFixed(4));
   }
   addEventListener('resize', fit);
 
@@ -700,7 +696,7 @@
     armHit.style.top = hp.y.toFixed(1) + 'px';
   }
   function zoneOf(ang) { if (ang >= ARM.END - 0.02) return 'end'; if (ang >= ARM.START) return 'rec'; if (ang >= ARM.OUT) return 'zone'; return 'off'; }
-  function toLogical(e) { const r = phone.getBoundingClientRect(); const k = r.width / 390; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
+  function toLogical(e) { const r = stage.getBoundingClientRect(); const k = r.width / 390; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
   function updateScrubTime(ang) {
     if (ang == null) ang = armAngle;
     const t = curTrack();
@@ -876,8 +872,9 @@
     updateAlbumUI();
     syncPlayingUI();
 
+    const tipEl = $('#shelfTip'); if (tipEl) tipEl.classList.add('hide');
     if (opts.ceremony) {
-      const pr = phone.getBoundingClientRect();
+      const pr = stage.getBoundingClientRect();
       const k = (pr.width || 390) / 390;
       const ci = Math.round(clamp(shelf.pos, 0, cardEls.length - 1));
       const card = cardEls[ci];
@@ -890,7 +887,7 @@
       fly.className = 'fly-cover';
       fly.innerHTML = `<img src="${item.coverURL}" alt="">`;
       Object.assign(fly.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', borderRadius: '13px' });
-      phone.appendChild(fly);
+      stage.appendChild(fly);
       flyEl = fly;
       setScreen('player');
       player.classList.add('ceremony');
@@ -918,6 +915,7 @@
   }
   function openPlayerDirect() {
     closeSheets();
+    const tipEl2 = $('#shelfTip'); if (tipEl2) tipEl2.classList.add('hide');
     state.labelHidden = false;
     player.classList.remove('ceremony');
     if (!state.hintDismissed) { needleHint.classList.remove('hide'); phone.classList.add('hint-on'); }
