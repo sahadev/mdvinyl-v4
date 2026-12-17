@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>谜底黑胶 · 交互还原原型</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="backdrop">
+  <aside id="notes">
+    <div class="brand"><span class="brand-mark">M</span> MD VINYL <em>交互还原原型</em></div>
+    <h1>把手机<br>变成一台黑胶唱机</h1>
+    <p class="lead">完整交互 + 自绘高分辨率贴图：唱片架、唱机、8 种唱片样式、6 套主题、封套、主屏小组件。封面、贴图与声音全部程序生成。</p>
+    <ol>
+      <li><b>翻唱片</b><span>在唱片架上左右拖动，封面按 3D 透视像唱片一样插在架子里</span></li>
+      <li><b>取出唱片</b><span>轻点中间封面，封面缩成唱片中心的圆形贴纸，黑胶从背后转出来</span></li>
+      <li><b>落针</b><span>抓住唱头拖到唱片上，松手落针；外沿区从头播，拖出唱片松手抬针暂停；关键角度有轻震动</span></li>
+      <li><b>倾斜</b><span>移动鼠标（手机上倾斜设备）：3D 透视变化，液体胶、闪粉亮片、镭射随重力流动</span></li>
+      <li><b>换样式 / 主题</b><span>「样式」切换 8 种唱片（含 4 种会动的彩胶）；「主题」切换环境色 / 纯白 / 橙 / 经典黑 / 模糊 / 纯黑</span></li>
+      <li><b>打开封套</b><span>轻点唱片中心封面，像打开唱片封套一样翻看曲目</span></li>
+      <li><b>小组件</b><span>右上角切到主屏，看唱片小组件和它一起转</span></li>
+    </ol>
+    <div class="foot">桌面端用鼠标移动模拟设备倾斜 · 全部贴图与封面程序生成</div>
+  </aside>
+
+  <div id="stageWrap">
+    <div id="phone" data-screen="shelf">
+      <!-- ambient background -->
+      <div class="amb a"></div>
+      <div class="amb b"></div>
+      <div class="amb-grain"></div>
+
+      <!-- status bar -->
+      <div class="statusbar">
+        <span class="time">9:41</span>
+        <span class="sysicons">
+          <svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/></svg>
+          <svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 10.8 5.6 8.3a3.5 3.5 0 0 1 4.8 0L8 10.8Z"/><path d="M2.9 5.5a7.3 7.3 0 0 1 10.2 0l-1.4 1.4a5.3 5.3 0 0 0-7.4 0L2.9 5.5Z"/></svg>
+          <svg viewBox="0 0 26 12" width="26" height="12"><rect x=".5" y=".5" width="22" height="11" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><path d="M24.4 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <!-- ============ SHELF ============ -->
+      <section class="screen" id="shelf">
+        <header class="topbar">
+          <button class="round-btn" id="btnHome" aria-label="主屏小组件">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+          </button>
+          <div class="segmented" id="segmented">
+            <span class="seg-thumb"></span>
+            <button data-tab="albums" class="active">Albums</button>
+            <button data-tab="playlists">Playlists</button>
+          </div>
+          <button class="round-btn" id="btnShuffle" aria-label="随机一张">
+            <svg viewBox="0 0 24 24"><path d="M4 7h3.2c4.2 0 5.4 10 9.6 10H20"/><path d="M4 17h3.2c1.4 0 2.5-1.1 3.5-2.6"/><path d="M13.3 9.6C14.3 8.1 15.4 7 16.8 7H20"/><path d="m17.5 4.3 2.7 2.7-2.7 2.7"/><path d="m17.5 14.3 2.7 2.7-2.7 2.7"/></svg>
+          </button>
+        </header>
+
+        <div class="shelf-wrap">
+          <div class="shelf-stage" id="shelfStage">
+            <div class="shelf-track" id="shelfTrack"></div>
+            <div class="shelf-shadow"></div>
+          </div>
+          <div class="dots" id="dots"></div>
+        </div>
+
+        <div class="mini-bar" id="miniBar">
+          <img class="mini-cover" id="miniCover" alt="">
+          <div class="mini-text">
+            <div class="mini-title" id="miniTitle">—</div>
+            <div class="mini-artist" id="miniArtist">—</div>
+          </div>
+          <button class="icon-btn" id="miniPlay" aria-label="播放/暂停">
+            <svg viewBox="0 0 24 24" class="ic-play"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" stroke="none"/></svg>
+            <svg viewBox="0 0 24 24" class="ic-pause"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="icon-btn" id="miniNext" aria-label="下一首">
+            <svg viewBox="0 0 24 24"><path d="M6 6.5v11l8-5.5-8-5.5Z" fill="currentColor" stroke="none"/><rect x="15.5" y="6.5" width="2.4" height="11" rx="1.2" fill="currentColor" stroke="none"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ PLAYER ============ -->
+      <section class="screen" id="player" data-ptheme="ambient">
+        <div class="p-bg" id="pBgSolid"></div>
+        <div class="p-bg" id="pBgBlur"></div>
+        <div class="p-bg" id="pBgGlow"></div>
+        <div class="p-bg" id="pBgGrain"></div>
+
+        <header class="topbar">
+          <button class="round-btn" id="btnBack" aria-label="返回唱片架">
+            <svg viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+          </button>
+          <div class="top-title">NOW PLAYING</div>
+          <div class="top-right">
+            <button class="round-btn" id="btnSound" aria-label="声音开关">
+              <svg viewBox="0 0 24 24" class="ic-sound-on"><path d="M4 9.5v5h3.6l4.4 3.6V5.9L7.6 9.5H4Z"/><path d="M15.6 8.4a5 5 0 0 1 0 7.2"/><path d="M18 6a8.4 8.4 0 0 1 0 12"/></svg>
+              <svg viewBox="0 0 24 24" class="ic-sound-off"><path d="M4 9.5v5h3.6l4.4 3.6V5.9L7.6 9.5H4Z"/><path d="m16 9.5 5 5"/><path d="m21 9.5-5 5"/></svg>
+            </button>
+            <button class="round-btn" id="btnWidget2" aria-label="主屏小组件">
+              <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="turntable" id="turntable">
+          <div class="turntable-inner" id="ttInner">
+            <canvas id="vinyl" width="914" height="914"></canvas>
+            <img id="baseImg" alt="">
+            <img id="armImg" alt="">
+            <div id="armHit" title="拖动唱针"></div>
+            <div class="needle-hint" id="needleHint"><span>拖到唱片上</span><i></i></div>
+          </div>
+        </div>
+        <div class="scrub-time" id="scrubTime">0:00</div>
+
+        <div class="track-info" id="trackInfo">
+          <h2 id="trTitle">—</h2>
+          <p id="trArtist">—</p>
+        </div>
+
+        <div class="controls">
+          <button class="pill-wrap" id="btnPrev"><span class="pill"><svg viewBox="0 0 24 24"><path d="M17 6.5v11l-8-5.5 8-5.5Z"/><rect x="5.8" y="6.5" width="2.2" height="11" rx="1.1"/></svg></span><small>PREV</small></button>
+          <button class="pill-wrap" id="btnPlay"><span class="pill"><svg viewBox="0 0 24 24" class="ic-play"><path d="M8.5 5.5v13l10.5-6.5L8.5 5.5Z"/></svg><svg viewBox="0 0 24 24" class="ic-pause"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg></span><small id="btnPlayLabel">PLAY</small></button>
+          <button class="pill-wrap" id="btnNext"><span class="pill"><svg viewBox="0 0 24 24"><path d="M7 6.5v11l8-5.5-8-5.5Z"/><rect x="16" y="6.5" width="2.2" height="11" rx="1.1"/></svg></span><small>NEXT</small></button>
+        </div>
+
+        <div class="chips">
+          <button class="chip" id="chipMaterial"><i class="swatch-dot" id="chipDot"></i><span>样式 · <b id="matName">经典黑胶</b></span></button>
+          <button class="chip" id="chipTheme">
+            <svg viewBox="0 0 24 24"><path d="M12 3.2 19 7.2v8l-7 4-7-4v-8l7-4Z"/><circle cx="12" cy="11.6" r="2.8"/></svg><span>主题 · <b id="themeName">环境色</b></span>
+          </button>
+          <button class="chip" id="chipSleeve">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>封套曲目</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ HOME (widgets) ============ -->
+      <section class="home-screen" id="homeScreen">
+        <div class="home-inner">
+          <div class="widget-grid">
+            <div class="w-square w-now" id="wNow">
+              <img class="ws-cover" id="wCover" alt="">
+              <div class="w-vinyl"><div class="w-disc" id="wDisc"><img id="wLabel" alt=""></div></div>
+              <div class="ws-meta"><b id="wTitle">—</b><span id="wArtist">—</span></div>
+              <div class="ws-ctrl">
+                <button data-act="prev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M17 6.5v11l-8-5.5 8-5.5Z"/><rect x="5.8" y="6.5" width="2.2" height="11" rx="1.1"/></svg></button>
+                <button data-act="play" id="wPlay" aria-label="播放"><svg viewBox="0 0 24 24" class="ic-play"><path d="M8.5 5.5v13l10.5-6.5L8.5 5.5Z"/></svg><svg viewBox="0 0 24 24" class="ic-pause"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg></button>
+                <button data-act="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M7 6.5v11l8-5.5-8-5.5Z"/><rect x="16" y="6.5" width="2.2" height="11" rx="1.1"/></svg></button>
+              </div>
+              <div class="w-tag">MD Vinyl</div>
+            </div>
+
+            <div class="w-square w-pick" id="wPick">
+              <img id="wPickCover" alt="">
+              <div class="w-pick-shade"></div>
+              <div class="w-pick-meta"><b id="wPickTitle">—</b><span>为你推荐</span></div>
+              <div class="w-pick-play"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5L8.5 5.5Z"/></svg>PLAY</div>
+            </div>
+          </div>
+
+          <div class="w-wide" id="wWide">
+            <div class="ww-top">
+              <img id="wwCover" alt="">
+              <div class="ww-text">
+                <div class="ww-label"><span class="dot"></span>NOW PLAYING</div>
+                <b id="wwTitle">—</b>
+                <span id="wwArtist">—</span>
+              </div>
+              <div class="ww-time" id="wwTime">0:00</div>
+            </div>
+            <div class="ww-progress"><i id="wwProgress"></i></div>
+            <div class="ww-recent-label">RECENTLY PLAYED</div>
+            <div class="ww-recent" id="wwRecent"></div>
+          </div>
+
+          <div class="home-dock">
+            <div class="dock-icons">
+              <div class="dock-ic ic-phone"><svg viewBox="0 0 24 24"><path d="M6.5 3.5c1 .2 1.6 1.4 2 2.6.4 1.1-.2 1.9-.9 2.5.9 2.1 2.4 3.6 4.5 4.5.6-.7 1.4-1.3 2.5-.9 1.2.4 2.4 1 2.6 2v1.6c0 .9-.8 1.5-1.7 1.4C9.4 16.4 4.6 11.6 3.7 5.5 3.6 4.6 4.2 3.8 5.1 3.8Z"/></svg></div>
+              <div class="dock-ic ic-safari"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></div>
+              <div class="dock-ic ic-music"><svg viewBox="0 0 24 24"><path d="M9 17.5V7l9-2v10.5"/><circle cx="7" cy="17.5" r="2.2"/><circle cx="16" cy="15.5" r="2.2"/></svg></div>
+              <div class="dock-ic ic-md"><span>M</span></div>
+            </div>
+            <div class="dock-label">MD Vinyl</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SHEETS ============ -->
+      <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+      <div class="sheet" id="styleSheet">
+        <div class="grabber"></div>
+        <div class="sheet-head">
+          <h3>唱片样式</h3>
+          <p>4 种高分辨率贴图按专辑配色着色；液体 / 闪粉 / 镭射 / 珠光会随倾斜流动，快速晃一晃看亮片扬起再飘落</p>
+        </div>
+        <div class="cards" id="styleList"></div>
+      </div>
+
+      <div class="sheet" id="themeSheet">
+        <div class="grabber"></div>
+        <div class="sheet-head">
+          <h3>播放器主题</h3>
+          <p>背景、字色、唱臂与底座随主题切换；「环境色」会跟随专辑氛围渐变</p>
+        </div>
+        <div class="cards themes" id="themeList"></div>
+      </div>
+
+      <div class="sheet sleeve" id="sleeveSheet">
+        <div class="grabber"></div>
+        <button class="sheet-close" id="sleeveClose" aria-label="关闭">×</button>
+        <div class="sleeve-top">
+          <img id="sleeveCover" alt="">
+          <div class="sleeve-meta">
+            <div class="sv-kicker">ALBUM · 打开封套</div>
+            <h3 id="sleeveTitle">—</h3>
+            <p id="sleeveArtist">—</p>
+          </div>
+        </div>
+        <div class="sleeve-tracks" id="sleeveTracks"></div>
+        <div class="sleeve-note">
+          <span class="sn-kicker">LINER NOTES</span>
+          <p>把唱针放到唱片上，让一张唱片从头转到尾。</p>
+          <span class="sn-meta">33⅓ RPM · STEREO · MD VINYL</span>
+        </div>
+        <div class="sleeve-artist" id="sleeveArtistRow">
+          <div class="artist-ava" id="artistAva">L</div>
+          <div class="sleeve-artist-txt"><b id="artistName">—</b><span>看看这位艺人的其他专辑</span></div>
+          <svg viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</div>
+<script src="covers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
